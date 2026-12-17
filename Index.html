@@ -8,6 +8,8 @@
 <input id="price" type="number" placeholder="Entry price">
 <input id="exit" type="number" placeholder="Exit price">
 <button id="add">Add trade</button>
+<input id="start" type="number" placeholder="Starting balance">
+<button id="setBalance">Set balance</button>
 <p>Account balance: <span id="balance">10000</span></p>
 <ul id="trades"></ul>
 
@@ -40,6 +42,17 @@
         quantityInput.value = "";
         priceInput.value = "";
         exitInput.value = "";
+    });
+
+    const startInput = document.getElementById("start");
+    const setButton = document.getElementById("setBalance");
+
+    setButton.addEventListener("click", function () {
+        if (startInput.value === "") {
+            return;
+        }
+        balance = Number(startInput.value);
+        balanceText.textContent = balance;
     });
 </script>
 </body>
