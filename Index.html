@@ -6,6 +6,7 @@
 <input id="symbol" placeholder="Symbol (e.g. BTC)">
 <input id="quantity" type="number" placeholder="Quantity">
 <input id="price" type="number" placeholder="Entry price">
+<input id="exit" type="number" placeholder="Exit price">
 <button id="add">Add trade</button>
 <ul id="trades"></ul>
 
@@ -13,16 +14,27 @@
     const symbolInput = document.getElementById("symbol");
     const quantityInput = document.getElementById("quantity");
     const priceInput = document.getElementById("price");
+    const exitInput = document.getElementById("exit");
     const addButton = document.getElementById("add");
     const tradeList = document.getElementById("trades");
 
     addButton.addEventListener("click", function () {
+        if (symbolInput.value === "" || quantityInput.value === "" || priceInput.value === "") {
+            return;
+        }
+
+        let result = "open";
+        if (exitInput.value !== "") {
+            result = (Number(exitInput.value) - Number(priceInput.value)) * Number(quantityInput.value);
+        }
+
         const li = document.createElement("li");
-        li.textContent = symbolInput.value + ", " + quantityInput.value + " @ " + priceInput.value;
+        li.textContent = symbolInput.value + ", " + quantityInput.value + " @ " + priceInput.value + ", P/L: " + result;
         tradeList.appendChild(li);
         symbolInput.value = "";
         quantityInput.value = "";
         priceInput.value = "";
+        exitInput.value = "";
     });
 </script>
 </body>
