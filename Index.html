@@ -8,6 +8,7 @@
 <input id="price" type="number" placeholder="Entry price">
 <input id="exit" type="number" placeholder="Exit price">
 <button id="add">Add trade</button>
+<p>Account balance: <span id="balance">10000</span></p>
 <ul id="trades"></ul>
 
 <script>
@@ -17,6 +18,8 @@
     const exitInput = document.getElementById("exit");
     const addButton = document.getElementById("add");
     const tradeList = document.getElementById("trades");
+    const balanceText = document.getElementById("balance");
+    let balance = 10000;
 
     addButton.addEventListener("click", function () {
         if (symbolInput.value === "" || quantityInput.value === "" || priceInput.value === "") {
@@ -26,6 +29,8 @@
         let result = "open";
         if (exitInput.value !== "") {
             result = (Number(exitInput.value) - Number(priceInput.value)) * Number(quantityInput.value);
+            balance = balance + result;
+            balanceText.textContent = balance;
         }
 
         const li = document.createElement("li");
