@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html>
+<body>
+<h1>TradeLedger</h1>
+
+<input id="symbol" placeholder="Symbol (e.g. BTC)">
+<input id="quantity" type="number" placeholder="Quantity">
+<input id="price" type="number" placeholder="Entry price">
+<button id="add">Add trade</button>
+<ul id="trades"></ul>
+
+<script>
+    const symbolInput = document.getElementById("symbol");
+    const quantityInput = document.getElementById("quantity");
+    const priceInput = document.getElementById("price");
+    const addButton = document.getElementById("add");
+    const tradeList = document.getElementById("trades");
+
+    addButton.addEventListener("click", function () {
+        const li = document.createElement("li");
+        li.textContent = symbolInput.value + ", " + quantityInput.value + " @ " + priceInput.value;
+        tradeList.appendChild(li);
+        symbolInput.value = "";
+        quantityInput.value = "";
+        priceInput.value = "";
+    });
+</script>
+</body>
+</html>
