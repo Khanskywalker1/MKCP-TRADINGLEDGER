@@ -4,8 +4,11 @@
 <h1>TradeLedger</h1>
 
 <input id="symbol" placeholder="Symbol (e.g. BTC)">
-<input id="quantity" type="number" placeholder="Quantity">
 <input id="price" type="number" placeholder="Entry price">
+<input id="risk" type="number" placeholder="Risk % of balance">
+<input id="stop" type="number" placeholder="Stop loss">
+<input id="target" type="number" placeholder="Take profit">
+<input id="leverage" type="number" placeholder="Leverage, blank = 1">
 <input id="exit" type="number" placeholder="Exit price">
 <button id="add">Add trade</button>
 <input id="start" type="number" placeholder="Starting balance">
@@ -13,47 +16,88 @@
 <p>Account balance: <span id="balance">10000</span></p>
 <ul id="trades"></ul>
 
-<script>
-    const symbolInput = document.getElementById("symbol");
-    const quantityInput = document.getElementById("quantity");
-    const priceInput = document.getElementById("price");
-    const exitInput = document.getElementById("exit");
-    const addButton = document.getElementById("add");
-    const tradeList = document.getElementById("trades");
-    const balanceText = document.getElementById("balance");
-    let balance = 10000;
+<script> // Starts the JavaScript code block
+const symbolInput = document.getElementById("symbol");
+const priceInput = document.getElementById("price");
+const riskInput = document.getElementById("risk");
+const stopInput = document.getElementById("stop");
+const targetInput = document.getElementById("target");
+const leverageInput = document.getElementById("leverage");
+const exitInput = document.getElementById("exit");
+const addButton = document.getElementById("add");
+const tradeList = document.getElementById("trades");
+const balanceText = document.getElementById("balance");
+let balance = 10000;
 
-    addButton.addEventListener("click", function () {
-        if (symbolInput.value === "" || quantityInput.value === "" || priceInput.value === "") {
-            return;
+addButton.addEventListener("click", function () {
+    if (symbolInput.value === "" || riskInput.value === "" || priceInput.value === "" || stopInput.value === "") {
+        return;
+    }
+
+    const entry = Number(priceInput.value);
+    const stop = Number(stopInput.value);
+
+    let leverage = Number(leverageInput.value);
+    if (leverageInput.value === "") {
+        leverage = 1;
+    }
+
+    const riskAmount = balance * Number(riskInput.value) / 100;
+    const riskPerUnit = Math.abs(entry - stop);
+    if (riskPerUnit === 0) {
+        return;
+    }
+
+    const quantity = riskAmount / riskPerUnit;
+    const margin = quantity * entry / leverage;
+    const isLong = entry > stop;
+
+    let warning = "";
+    if (margin > balance) {
+        warning = " WARNING: margin exceeds balance";
+    }
+
+    let result = "open";
+    let rMultiple = "-";
+    if (exitInput.value !== "") {
+        const exit = Number(exitInput.value);
+        if (isLong) {
+            result = (exit - entry) * quantity;
+        } else {
+            result = (entry - exit) * quantity;
         }
+        balance = balance + result;
+        balanceText.textContent = balance.toFixed(2);
+        rMultiple = (result / riskAmount).toFixed(2);
+        result = result.toFixed(2);
+    }
 
-        let result = "open";
-        if (exitInput.value !== "") {
-            result = (Number(exitInput.value) - Number(priceInput.value)) * Number(quantityInput.value);
-            balance = balance + result;
-            balanceText.textContent = balance;
-        }
+    let rr = "-";
+    if (targetInput.value !== "") {
+        const target = Number(targetInput.value);
+        rr = (Math.abs(target - entry) / riskPerUnit).toFixed(2);
+    }
 
-        const li = document.createElement("li");
-        li.textContent = symbolInput.value + ", " + quantityInput.value + " @ " + priceInput.value + ", P/L: " + result;
-        tradeList.appendChild(li);
-        symbolInput.value = "";
-        quantityInput.value = "";
-        priceInput.value = "";
-        exitInput.value = "";
-    });
+    const li = document.createElement("li");
+    li.textContent = symbolInput.value + ", " + (isLong ? "long" : "short") + ", " + quantity.toFixed(2) + " @ " + entry + ", P/L: " + result + ", R: " + rMultiple + ", R:R: " + rr + ", margin: " + margin.toFixed(2) + warning;
+    tradeList.appendChild(li);
 
-    const startInput = document.getElementById("start");
-    const setButton = document.getElementById("setBalance");
+    symbolInput.value = "";
+    priceInput.value = "";
+    stopInput.value = "";
+    targetInput.value = "";
+    exitInput.value = "";
+});
+const startInput = document.getElementById("start");
+const setButton = document.getElementById("setBalance");
 
-    setButton.addEventListener("click", function () {
-        if (startInput.value === "") {
-            return;
-        }
-        balance = Number(startInput.value);
-        balanceText.textContent = balance;
-    });
+setButton.addEventListener("click", function () {
+    if (startInput.value === "") {
+        return;
+    }
+    balance = Number(startInput.value);
+    balanceText.textContent = balance;
+});
 </script>
 </body>
 </html>
