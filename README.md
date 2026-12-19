@@ -25,4 +25,5 @@ Single-page application using HTML and JavaScript, with C++ calculations planned
 
 Status
 
-Sprint 1: basic prototype.
+Sprint 2: Basic Prototype
+Sprint 3: Semi-Advanced Prototype
